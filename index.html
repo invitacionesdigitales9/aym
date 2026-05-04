@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boda: Aylin & Mayra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Questrial&family=Bodoni+Moda:wght@500&display=swap" rel="stylesheet">
+    <style>
+        html, body { 
+            margin: 0; padding: 0; width: 100%; overflow-x: hidden; 
+            font-family: 'Questrial', sans-serif; 
+            background-color: #fdfdfd; color: #5a5a5a; text-align: center; scroll-behavior: smooth;
+        }
+
+        /* Overlay de entrada */
+        #overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: #f4f1ea; display: flex; justify-content: center; align-items: center; 
+            z-index: 2000; transition: 1.2s ease-in-out; 
+        }
+        .sello-lacre { 
+            width: 100px; height: 100px; background: #d4c3a3; 
+            border-radius: 50%; display: flex; justify-content: center; 
+            align-items: center; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            font-family: 'Playfair Display', serif; color: white; font-size: 1.2rem;
+        }
+        #overlay.abierto { opacity: 0; visibility: hidden; }
+
+        /* Estilo de la Barra de Música */
+        .reproductor-seccion {
+            padding: 40px 20px;
+            background-color: #f9f8f6;
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .player-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            max-width: 400px;
+            width: 100%;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .btn-play-pause {
+            width: 40px; height: 40px;
+            background: #d4c3a3;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .track-info { text-align: left; flex-grow: 1; }
+        .track-name { font-size: 0.7rem; letter-spacing: 2px; color: #333; font-weight: bold; text-transform: uppercase; }
+        .track-artist { font-size: 0.6rem; color: #a39274; letter-spacing: 1px; }
+
+        /* Hero y fotos principales */
+        .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px 20px; }
+        .hero-img {
+            width: 90%; max-width: 500px; height: 60vh;
+            background: url('foto.jpeg') center/cover no-repeat;
+            border-radius: 300px 300px 0 0; margin-bottom: 30px;
+        }
+        h1 { font-family: 'Playfair Display', serif; font-size: 3.5rem; font-weight: 400; margin: 10px 0; color: #333; }
+        .subtitulo { font-size: 0.8rem; letter-spacing: 4px; color: #a39274; text-transform: uppercase; margin-bottom: 10px; }
+
+        /* NUEVO DISEÑO DE FECHA (ESTILO IMAGEN) */
+        .fecha-contenedor-top {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .fecha-grid-especial {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .fecha-col {
+            padding: 10px 20px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: #333;
+            text-transform: uppercase;
+            border-top: 2px solid #8c7e62;
+            border-bottom: 2px solid #8c7e62;
+            min-width: 120px;
+        }
+        .fecha-dia-grande {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.5rem;
+            color: #8c7e62; /* Color café/dorado de la imagen */
+            padding: 0 25px;
+            line-height: 1;
+        }
+        .fecha-anio {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: #333;
+            margin-top: 10px;
+            display: block;
+        }
+
+        /* Reloj */
+        .bloque-tiempo { margin-top: 40px; margin-bottom: 30px; }
+        .cuenta-regresiva-label { font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase; color: #a39274; margin-bottom: 15px; }
+        .reloj-grid { display: flex; justify-content: center; gap: 20px; }
+        .tiempo-unidad { font-family: 'Bodoni Moda', serif; font-size: 2.5rem; font-weight: 500; color: #333; }
+        .tiempo-label { font-size: 0.6rem; text-transform: uppercase; color: #999; letter-spacing: 1px; }
+
+        /* Estructura secciones */
+        .seccion { padding: 80px 20px; max-width: 600px; margin: 0 auto; }
+        .reveal { opacity: 0; transform: translateY(20px); transition: 1s ease-out; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        .frase { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.8rem; color: #8c7e62; margin-bottom: 30px; }
+
+        /* Padres */
+        .padres-container { display: flex; justify-content: center; gap: 40px; margin-top: 20px; }
+        .padres-col { flex: 1; }
+        .padres-titulo { font-size: 1rem; letter-spacing: 2px; color: #a39274; text-transform: uppercase; margin-bottom: 15px; }
+        .nombre-padre { font-size: 1.2rem; color: #444; margin: 5px 0; line-height: 1.4; }
+        
+        /* Vestimenta */
+        .vestimenta-container { 
+            display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; 
+        }
+        .vestimenta-card { flex: 1; min-width: 250px; max-width: 300px; }
+        .img-vestimenta { 
+            width: 100%; height: auto; border-radius: 25px; 
+            box-shadow: 0 8px 15px rgba(0,0,0,0.08); display: block;
+        }
+        .vestimenta-label { margin-top: 15px; font-size: 0.8rem; letter-spacing: 2px; color: #a39274; font-weight: bold; }
+
+        .foto-secundaria {
+            width: 90%; max-width: 450px; height: 55vh; 
+            background: url('nosotras.jpeg') center/cover no-repeat; 
+            border-radius: 250px 250px 0 0; margin: 40px auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .confirmacion-box { background: #f9f8f6; padding: 40px 20px; border-radius: 5px; margin-top: 40px; }
+        .input-nombre {
+            width: 80%; padding: 12px; margin: 8px 0; border: none;
+            border-bottom: 1px solid #d4c3a3; background: transparent;
+            outline: none; text-align: center;
+        }
+        .btn {
+            display: inline-block; padding: 15px 40px; border-radius: 2px;
+            text-decoration: none; text-transform: uppercase; letter-spacing: 2px;
+            font-size: 0.75rem; transition: 0.3s; margin: 10px; cursor: pointer;
+        }
+        .btn-principal { background: #d4c3a3; color: white; border: none; }
+        .btn-outline { border: 1px solid #d4c3a3; color: #d4c3a3; background: transparent; }
+
+        /* Estilos del Modal para el Croquis */
+        .modal {
+            display: none; position: fixed; z-index: 3000; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.9); justify-content: center; align-items: center;
+        }
+        .modal-content { max-width: 90%; max-height: 80%; border-radius: 10px; }
+        .close-modal {
+            position: absolute; top: 20px; right: 30px; color: white; font-size: 40px; 
+            font-weight: bold; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="overlay"><div class="sello-lacre" onclick="abrirInvitacion()">A & M</div></div>
+
+    <!-- Modal para mostrar el croquis -->
+    <div id="modalCroquis" class="modal" onclick="cerrarCroquis()">
+        <span class="close-modal">&times;</span>
+        <img class="modal-content" src="croquis.jpg" alt="Croquis de entrada" onclick="event.stopPropagation()">
+    </div>
+
+    <audio id="musica" loop><source src="musica.mp3" type="audio/mpeg"></audio>
+
+    <section class="hero">
+        <div class="subtitulo">¡El gran día ha llegado!</div>
+        <h1>Aylin & Mayra</h1>
+        <div class="hero-img"></div>
+        
+        <div class="bloque-tiempo">
+            <div class="fecha-contenedor-top">Juntos el día</div>
+            
+            <!-- DISEÑO INSPIRADO EN TU IMAGEN -->
+            <div class="fecha-grid-especial">
+                <div class="fecha-col">Viernes</div>
+                <div class="fecha-dia-grande">26</div>
+                <div class="fecha-col">Junio</div>
+            </div>
+            <div class="fecha-anio">2026</div>
+
+            <div class="cuenta-regresiva-label" style="margin-top: 40px;">Cuenta Regresiva</div>
+            <div id="reloj" class="reloj-grid">
+                <div><span class="tiempo-unidad" id="dias">00</span><span class="tiempo-label">Días</span></div>
+                <div><span class="tiempo-unidad" id="horas">00</span><span class="tiempo-label">Hrs</span></div>
+                <div><span class="tiempo-unidad" id="mins">00</span><span class="tiempo-label">Min</span></div>
+                <div><span class="tiempo-unidad" id="segs">00</span><span class="tiempo-label">Seg</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="reproductor-seccion reveal">
+        <div class="player-container">
+            <div class="btn-play-pause" onclick="toggleMusica()">
+                <span id="music-icon">▶</span>
+            </div>
+            <div class="track-info">
+                <div class="track-name">The Only Exception</div>
+                <div class="track-artist">Paramore</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="seccion reveal">
+        <p class="frase">"Con la bendición de nuestros padres"</p>
+        <div class="padres-container">
+            <div class="padres-col">
+                <p class="padres-titulo">Padres de Aylin</p>
+                <p class="nombre-padre">Jaime Cabriales Lopez</p>
+                <p class="nombre-padre">Imelda Maciel Ortiz</p>
+            </div>
+            <div class="padres-col" style="border-left: 1px solid rgba(0,0,0,0.05);">
+                <p class="padres-titulo">Padres de Mayra</p>
+                <p class="nombre-padre">Jesus Maria Colunga Alvarado</p>
+                <p class="nombre-padre">Luz Maria gaytan De la Cruz</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="reveal">
+        <div class="foto-secundaria"></div>
+    </section>
+
+    <section class="seccion reveal" style="background-color: #f4f1ea;">
+        <p style="font-size: 0.8rem; letter-spacing: 2px; color: #a39274; text-transform: uppercase;">Ubicación</p>
+        <p style="margin-top: 10px; font-size: 1.6rem; font-family: 'Playfair Display', serif; color: #333;"><strong>Quinta Si-mar</strong></p>
+        
+        <div style="display: flex; justify-content: center; gap: 40px; margin-top: 25px; border-top: 1px solid rgba(163, 146, 116, 0.2); padding-top: 25px;">
+            <div style="flex: 1;">
+                <p style="font-size: 0.7rem; letter-spacing: 2px; color: #a39274; text-transform: uppercase;">Ceremonia</p>
+                <p style="font-size: 1.2rem; color: #333; font-weight: bold;">7:30 PM</p>
+            </div>
+            <div style="flex: 1; border-left: 1px solid rgba(163, 146, 116, 0.3);">
+                <p style="font-size: 0.7rem; letter-spacing: 2px; color: #a39274; text-transform: uppercase;">Recepción</p>
+                <p style="font-size: 1.2rem; color: #333; font-weight: bold;">8:00 PM</p>
+            </div>
+        </div>
+        <div style="margin-top: 30px;">
+            <a href="https://maps.app.goo.gl/EPKdZRM1tdB5ykMk7" target="_blank" class="btn btn-principal">Ver Ubicación</a>
+            <br>
+            <button onclick="abrirCroquis()" class="btn btn-outline" style="margin-top: 15px;">Ver Croquis de Entrada</button>
+        </div>
+    </section>
+
+    <section class="seccion reveal">
+        <p style="font-size: 0.8rem; letter-spacing: 2px; color: #a39274; text-transform: uppercase; margin-bottom: 30px;">CODIGO DE VESTIMENTA</p>
+        <div class="vestimenta-container">
+            <div class="vestimenta-card">
+                <img src="mujeres.jpg" alt="Mujeres" class="img-vestimenta">
+                <p class="vestimenta-label">MUJERES</p>
+            </div>
+            <div class="vestimenta-card">
+                <img src="hombres.jpg" alt="Hombres" class="img-vestimenta">
+                <p class="vestimenta-label">HOMBRES</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="seccion reveal">
+        <h2 id="display-familia" style="font-family: 'Playfair Display'; font-weight: 400;">Familia</h2>
+        <p id="contador-pases-texto" style="font-size: 0.8rem; color: #a39274;"></p>
+        <div class="confirmacion-box">
+            <div id="contenedor-dinamico-pases"></div>
+            <div id="confirmacion-container" style="margin-top: 30px;">
+                <button onclick="procesarConfirmacion('SÍ')" class="btn btn-principal">Confirmar Asistencia</button>
+                <br>
+                <button onclick="procesarConfirmacion('NO')" style="background:none; border:none; color:#bbb; cursor:pointer; font-size: 0.7rem; margin-top: 15px;">No podré asistir</button>
+            </div>
+            <p id="mensaje-respuesta" style="display:none; color: #d4c3a3; margin-top: 20px;">¡Gracias por confirmar!</p>
+        </div>
+        <p style="margin-top: 60px; font-size: 0.8rem; color: #999; letter-spacing: 2px;">CON CARIÑO, <br><strong>AYLIN & MAYRA</strong></p>
+    </section>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const familiaNombre = urlParams.get('n') || "Invitado";
+        const numPases = parseInt(urlParams.get('p')) || 2; 
+
+        document.getElementById('display-familia').innerText = "Familia " + familiaNombre.replace(/_/g, " ");
+        document.getElementById('contador-pases-texto').innerText = "* Pase para " + numPases + " personas *";
+
+        const contenedor = document.getElementById('contenedor-dinamico-pases');
+        for (let i = 1; i <= numPases; i++) {
+            contenedor.innerHTML += `<input type="text" id="nombre${i}" class="input-nombre" placeholder="Nombre del invitado ${i}">`;
+        }
+
+        const audioMusica = document.getElementById('musica');
+        function abrirInvitacion() {
+            document.getElementById('overlay').classList.add('abierto');
+        }
+
+        function toggleMusica() {
+            if (audioMusica.paused) {
+                audioMusica.play();
+                document.getElementById('music-icon').innerText = "||";
+            } else {
+                audioMusica.pause();
+                document.getElementById('music-icon').innerText = "▶";
+            }
+        }
+
+        /* Funciones del Croquis */
+        function abrirCroquis() {
+            document.getElementById('modalCroquis').style.display = 'flex';
+        }
+        function cerrarCroquis() {
+            document.getElementById('modalCroquis').style.display = 'none';
+        }
+
+        const fechaBoda = new Date(2026, 5, 26, 19, 30, 0).getTime(); 
+        setInterval(function() {
+            const ahora = new Date().getTime();
+            const d = fechaBoda - ahora;
+            if (d > 0) {
+                document.getElementById("dias").innerHTML = Math.floor(d / (1000 * 60 * 60 * 24));
+                document.getElementById("horas").innerHTML = Math.floor((d % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById("mins").innerHTML = Math.floor((d % (1000 * 60 * 60)) / (1000 * 60));
+                document.getElementById("segs").innerHTML = Math.floor((d % (1000 * 60)) / 1000);
+            }
+        }, 1000);
+
+        window.addEventListener("scroll", function() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) {
+                    reveals[i].classList.add("visible");
+                }
+            }
+        });
+
+        function procesarConfirmacion(status) {
+            let datosFinales = "";
+            if (status === 'SÍ') {
+                let asistiran = [];
+                for (let i = 1; i <= numPases; i++) {
+                    let val = document.getElementById('nombre' + i).value.trim();
+                    if (val !== "") asistiran.push(val);
+                }
+                if (asistiran.length === 0) { alert("Por favor, ingresa los nombres."); return; }
+                datosFinales = familiaNombre + " (" + numPases + "): " + asistiran.join(", ");
+            } else { datosFinales = familiaNombre + " (Inasistencia)"; }
+            
+            document.getElementById('confirmacion-container').style.display = 'none';
+            document.getElementById('mensaje-respuesta').style.display = 'block';
+
+            const url = "https://script.google.com/macros/s/AKfycbyYXENVQ7rbbITRPUpsC6pjhZcN6KHYIWdaxDePzx9BDI4_cM05G4107i27jUSSSliw/exec";
+            fetch(url + "?asistencia=" + status + "&nombre=" + encodeURIComponent(datosFinales), { method: "GET", mode: 'no-cors'});
+        }
+    </script>
+</body>
+</html>
